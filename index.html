@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f1115">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="RotaFácil">
+    <title>RotaFácil — Instalação & Retirada</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        appbg: '#0f1115',
+                        cardbg: '#181b22',
+                        emeraldAccent: '#22c55e',
+                        amberAccent: '#f59e0b',
+                        waBg: '#0b141a',
+                        waBubble: '#005c4b',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090a0d;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Hide number input spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Native dark date/time pickers */
+        input[type="date"], input[type="time"] {
+            color-scheme: dark;
+        }
+        .fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-enter {
+            animation: toastSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translate(-50%, -16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .spin {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#090a0d] text-slate-100 antialiased selection:bg-[#22c55e]/30">
+
+    <!-- Mobile App Shell -->
+    <div class="w-full max-w-md min-h-screen bg-[#0f1115] flex flex-col relative shadow-2xl border-x border-white/5">
+
+        <!-- Top Header -->
+        <header class="sticky top-0 z-30 bg-[#0f1115]/90 backdrop-blur-md border-b border-white/10 px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#22c55e] to-emerald-600 flex items-center justify-center shadow-lg shadow-[#22c55e]/20">
+                    <i data-lucide="truck" class="w-5 h-5 text-slate-950"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight text-white leading-tight">RotaFácil</h1>
+                    <p id="header-subtitle" class="text-[11px] font-medium text-slate-400">Gerador de Mensagens</p>
+                </div>
+            </div>
+            <div class="px-2.5 py-1 rounded-full bg-[#181b22] border border-white/10 text-[11px] font-medium text-slate-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#22c55e] animate-pulse"></span>
+                Varginha • MG
+            </div>
+        </header>
+
+        <!-- Main Scrollable Content -->
+        <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-4">
+
+            <!-- ========================================== -->
+            <!-- ABA 1: GERAR MENSAGEM                      -->
+            <!-- ========================================== -->
+            <section id="tab-gerar" class="space-y-4 fade-in">
+
+                <!-- Operation Type Pills -->
+                <div class="grid grid-cols-2 gap-2.5 p-1.5 bg-[#181b22] rounded-2xl border border-white/10">
+                    <button type="button" id="btn-tipo-retirada" onclick="setTipoOperacao('RETIRADA')"
+                        class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-bold text-sm transition-all duration-200 bg-[#f59e0b] text-slate-950 shadow-lg shadow-[#f59e0b]/25">
+                        <span class="text-base">🚚</span>
+                        <span>RETIRADA</span>
+                    </button>
+                    <button type="button" id="btn-tipo-instalacao" onclick="setTipoOperacao('INSTALAÇÃO')"
+                        class="flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-bold text-sm transition-all duration-200 text-slate-400 hover:text-slate-200">
+                        <span class="text-base">📦</span>
+                        <span>INSTALAÇÃO</span>
+                    </button>
+                </div>
+
+                <!-- Clinic Quick Search & Details Card -->
+                <div class="bg-[#181b22] rounded-2xl p-4 border border-white/10 space-y-3.5 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="building-2" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+                            Dados do Atendimento
+                        </h2>
+                        <button type="button" onclick="limparFormulario()"
+                            class="text-xs font-medium text-slate-400 hover:text-rose-400 transition-colors flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-white/5">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                            Limpar
+                        </button>
+                    </div>
+
+                    <!-- Quick Clinic Search -->
+                    <div class="relative">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Buscar Clínica Cadastrada</label>
+                        <div class="relative">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="text" id="busca-clinica-gerar" autocomplete="off"
+                                placeholder="Digite para buscar ou selecione..."
+                                oninput="filtrarClinicasDropdown()" onfocus="filtrarClinicasDropdown(true)"
+                                class="w-full bg-[#0f1115] border border-white/10 rounded-xl pl-10 pr-9 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e] transition-all">
+                            <button type="button" id="btn-limpar-busca-gerar" onclick="limparBuscaDropdown()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <!-- Dropdown Results -->
+                        <div id="dropdown-clinicas" class="hidden absolute z-20 left-0 right-0 mt-1.5 bg-[#181b22] border border-white/15 rounded-xl shadow-2xl max-h-52 overflow-y-auto divide-y divide-white/5">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Cliente, Cidade, Data & Hora -->
+                    <div class="space-y-3">
+                        <div>
+                            <label for="input-cliente" class="block text-xs font-medium text-slate-400 mb-1">👤 Cliente / Clínica</label>
+                            <input type="text" id="input-cliente" placeholder="Ex: Tamiris Bramson" oninput="atualizarPreview()"
+                                class="w-full bg-[#0f1115] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e] transition-all">
+                        </div>
+
+                        <div>
+                            <label for="input-cidade" class="block text-xs font-medium text-slate-400 mb-1">📍 Cidade Destino</label>
+                            <input type="text" id="input-cidade" placeholder="Ex: Três Pontas" oninput="aoDigitarCidade()"
+                                class="w-full bg-[#0f1115] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e] transition-all">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="input-data" class="block text-xs font-medium text-slate-400 mb-1">📅 Data</label>
+                                <input type="date" id="input-data" oninput="atualizarPreview()"
+                                    class="w-full bg-[#0f1115] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e] transition-all">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label for="input-hora" class="block text-xs font-medium text-slate-400">🕒 Hora</label>
+                                    <button type="button" onclick="definirHoraAtual()" class="text-[11px] font-semibold text-[#22c55e] hover:text-emerald-300 transition-colors">
+                                        Agora
+                                    </button>
+                                </div>
+                                <input type="time" id="input-hora" oninput="atualizarPreview()"
+                                    class="w-full bg-[#0f1115] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e] transition-all">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payments Card -->
+                <div class="bg-[#181b22] rounded-2xl p-4 border border-white/10 space-y-3.5 shadow-sm">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="wallet" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+                        Pagamentos Recebidos
+                    </h2>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label for="input-cartao" class="block text-xs font-medium text-slate-300 mb-1">💳 Cartão</label>
+                            <div class="relative">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-medium">R$</span>
+                                <input type="number" id="input-cartao" inputmode="decimal" step="0.01" min="0" placeholder="0.00" oninput="atualizarPreview()"
+                                    class="w-full bg-[#0f1115] border border-white/10 rounded-xl pl-8 pr-2 py-2.5 text-sm font-semibold text-white placeholder-slate-600 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e] transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="input-dinheiro" class="block text-xs font-medium text-slate-300 mb-1">💵 Dinheiro</label>
+                            <div class="relative">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-medium">R$</span>
+                                <input type="number" id="input-dinheiro" inputmode="decimal" step="0.01" min="0" placeholder="0.00" oninput="atualizarPreview()"
+                                    class="w-full bg-[#0f1115] border border-white/10 rounded-xl pl-8 pr-2 py-2.5 text-sm font-semibold text-white placeholder-slate-600 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e] transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="input-pix" class="block text-xs font-medium text-slate-300 mb-1">💠 Pix</label>
+                            <div class="relative">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-medium">R$</span>
+                                <input type="number" id="input-pix" inputmode="decimal" step="0.01" min="0" placeholder="0.00" oninput="atualizarPreview()"
+                                    class="w-full bg-[#0f1115] border border-white/10 rounded-xl pl-8 pr-2 py-2.5 text-sm font-semibold text-white placeholder-slate-600 focus:outline-none focus:border-[#22c55e] focus:ring-1 focus:ring-[#22c55e] transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Highlighted Total Display -->
+                    <div class="bg-[#22c55e]/10 border border-[#22c55e]/30 rounded-xl px-4 py-3 flex items-center justify-between">
+                        <span class="text-sm font-semibold text-emerald-300 flex items-center gap-1.5">
+                            <span>💰</span> Total Recebido
+                        </span>
+                        <span id="display-total" class="text-lg font-extrabold text-[#22c55e] tracking-tight">R$ 0.00</span>
+                    </div>
+                </div>
+
+                <!-- Separate Travel Expense Card (Pedágio) -->
+                <div class="bg-[#181b22] rounded-2xl p-4 border border-white/10 space-y-2.5 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="milestone" class="w-3.5 h-3.5 text-[#f59e0b]"></i>
+                            Pedágio
+                        </h2>
+                        <span class="text-[11px] font-medium text-[#f59e0b] bg-[#f59e0b]/10 px-2 py-0.5 rounded-md border border-[#f59e0b]/20">
+                            não soma no total
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label for="input-pedagio" class="text-sm font-medium text-slate-200 whitespace-nowrap">🛣️ Valor</label>
+                        <div class="relative flex-1">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-medium">R$</span>
+                            <input type="number" id="input-pedagio" inputmode="decimal" step="0.01" min="0" placeholder="0.00" oninput="atualizarPreview()"
+                                class="w-full bg-[#0f1115] border border-white/10 rounded-xl pl-9 pr-3 py-2.5 text-sm font-semibold text-white placeholder-slate-600 focus:outline-none focus:border-[#f59e0b] focus:ring-1 focus:ring-[#f59e0b] transition-all">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NEW SECTION: CÁLCULO DE KM (ORIGEM: VARGINHA - MG) -->
+                <div class="bg-[#181b22] rounded-2xl p-4 border border-white/10 space-y-3.5 shadow-sm">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="route" class="w-3.5 h-3.5 text-[#f59e0b]"></i>
+                            Deslocamento (Varginha)
+                        </h2>
+                        <span id="badge-origem-km" class="text-[10px] font-medium text-slate-400 bg-white/5 px-2 py-0.5 rounded-md">
+                            Offline / Manual
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="input-distancia-ida" class="block text-xs font-medium text-slate-300 mb-1">Distância ida (km)</label>
+                            <div class="relative">
+                                <input type="number" id="input-distancia-ida" inputmode="decimal" step="0.1" min="0" placeholder="0" oninput="atualizarPreview()"
+                                    class="w-full bg-[#0f1115] border border-white/10 rounded-xl pl-3 pr-9 py-2.5 text-sm font-semibold text-white placeholder-slate-600 focus:outline-none focus:border-[#f59e0b] focus:ring-1 focus:ring-[#f59e0b] transition-all">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-medium">km</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="input-valor-km" class="block text-xs font-medium text-slate-300 mb-1">Valor por KM (R$)</label>
+                            <div class="relative">
+                                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-medium">R$</span>
+                                <input type="number" id="input-valor-km" inputmode="decimal" step="0.05" min="0" placeholder="1.50" oninput="aoAlterarValorKm()"
+                                    class="w-full bg-[#0f1115] border border-white/10 rounded-xl pl-8 pr-2.5 py-2.5 text-sm font-semibold text-white placeholder-slate-600 focus:outline-none focus:border-[#f59e0b] focus:ring-1 focus:ring-[#f59e0b] transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Online Route Calculation + Ida e Volta Toggle -->
+                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                        <button type="button" id="btn-calcular-rota" onclick="calcularRotaOnline()"
+                            class="flex-1 py-2.5 px-3 rounded-xl bg-[#0f1115] hover:bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition-all">
+                            <i id="icon-calcular-rota" data-lucide="navigation" class="w-3.5 h-3.5 text-[#f59e0b]"></i>
+                            <span id="texto-calcular-rota">Calcular rota online</span>
+                        </button>
+
+                        <!-- Toggle Ida e Volta (2x) -->
+                        <label class="flex items-center gap-2 bg-[#0f1115] border border-white/10 rounded-xl px-3 py-2 cursor-pointer select-none">
+                            <span class="text-xs font-semibold text-slate-300">Ida/Volta (2x)</span>
+                            <input type="checkbox" id="toggle-ida-volta" checked onchange="atualizarPreview()" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#f59e0b] relative"></div>
+                        </label>
+                    </div>
+
+                    <!-- Highlighted KM Cost Box -->
+                    <div class="bg-[#f59e0b]/10 border border-[#f59e0b]/30 rounded-xl px-4 py-3 flex items-center justify-between">
+                        <div>
+                            <div class="text-[11px] font-medium text-amber-200/80">Total Percorrido</div>
+                            <div id="display-km-total" class="text-sm font-bold text-white">0 km</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[11px] font-medium text-amber-200/80">Custo Deslocamento</div>
+                            <div id="display-custo-km" class="text-base font-extrabold text-[#f59e0b]">R$ 0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- Optional Include in Message Checkbox -->
+                    <label class="flex items-center gap-2.5 pt-0.5 cursor-pointer select-none">
+                        <input type="checkbox" id="check-incluir-km" onchange="atualizarPreview()"
+                            class="w-4 h-4 rounded border-white/20 bg-[#0f1115] text-[#22c55e] focus:ring-[#22c55e] focus:ring-offset-0 accent-[#22c55e]">
+                        <span class="text-xs font-medium text-slate-300">Incluir deslocamento (KM) na mensagem</span>
+                    </label>
+                </div>
+
+                <!-- Real-Time WhatsApp Preview Card -->
+                <div class="bg-[#0b141a] rounded-2xl p-4 border border-white/10 shadow-inner space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="message-square" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+                            Pré-visualização (WhatsApp)
+                        </span>
+                        <span class="text-[10px] text-slate-500">Tempo real</span>
+                    </div>
+
+                    <!-- WhatsApp Dark Bubble -->
+                    <div class="bg-[#005c4b] text-[#e9edef] rounded-2xl rounded-tl-sm px-4 py-3 text-sm leading-relaxed shadow-md relative">
+                        <pre id="preview-mensagem" class="font-sans whitespace-pre-wrap break-words text-[13.5px] leading-snug"></pre>
+                        <div class="flex justify-end items-center gap-1 mt-1.5 text-[10px] text-emerald-200/70">
+                            <span id="preview-bubble-time">19:30</span>
+                            <i data-lucide="check-check" class="w-3.5 h-3.5 text-sky-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Action Buttons -->
+                <div class="space-y-2.5 pt-1">
+                    <button type="button" onclick="enviarWhatsApp()"
+                        class="w-full py-3.5 px-4 rounded-2xl bg-[#22c55e] hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-sm shadow-lg shadow-[#22c55e]/25 flex items-center justify-center gap-2 transition-all">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        Enviar WhatsApp
+                    </button>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button type="button" onclick="copiarMensagemAtual()"
+                            class="col-span-2 py-3.5 px-4 rounded-2xl bg-[#181b22] hover:bg-white/10 active:scale-[0.99] text-white font-semibold text-sm border border-white/10 flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="copy" class="w-4 h-4 text-[#22c55e]"></i>
+                            Copiar
+                        </button>
+                        <button type="button" onclick="limparFormulario()"
+                            class="col-span-1 py-3.5 px-3 rounded-2xl bg-[#181b22] hover:bg-rose-500/15 active:scale-[0.99] text-slate-300 hover:text-rose-400 font-semibold text-sm border border-white/10 flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="eraser" class="w-4 h-4"></i>
+                            Limpar
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ABA 2: CLÍNICAS                            -->
+            <!-- ========================================== -->
+            <section id="tab-clinicas" class="hidden space-y-4 fade-in">
+
+                <!-- Form Card: Add / Edit Clinic -->
+                <div class="bg-[#181b22] rounded-2xl p-4 border border-white/10 space-y-3 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <h2 id="form-clinica-titulo" class="text-sm font-bold text-white flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-[#22c55e]"></i>
+                            Nova Clínica
+                        </h2>
+                        <button type="button" id="btn-cancelar-edicao" onclick="cancelarEdicaoClinica()" class="hidden text-xs font-medium text-slate-400 hover:text-white">
+                            Cancelar
+                        </button>
+                    </div>
+
+                    <input type="hidden" id="clinica-edit-id">
+
+                    <div class="space-y-2.5">
+                        <div>
+                            <label for="clinica-nome" class="block text-xs font-medium text-slate-400 mb-1">Nome do Cliente / Clínica *</label>
+                            <input type="text" id="clinica-nome" placeholder="Ex: Tamiris Bramson"
+                                class="w-full bg-[#0f1115] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#22c55e] transition-all">
+                        </div>
+                        <div>
+                            <label for="clinica-cidade" class="block text-xs font-medium text-slate-400 mb-1">Cidade *</label>
+                            <input type="text" id="clinica-cidade" placeholder="Ex: Três Pontas" oninput="aoDigitarCidadeClinica()"
+                                class="w-full bg-[#0f1115] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#22c55e] transition-all">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="clinica-pedagio" class="block text-xs font-medium text-slate-400 mb-1">Pedágio Padrão (R$)</label>
+                                <div class="relative">
+                                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">R$</span>
+                                    <input type="number" id="clinica-pedagio" inputmode="decimal" step="0.01" min="0" placeholder="0.00"
+                                        class="w-full bg-[#0f1115] border border-white/10 rounded-xl pl-8 pr-2.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-[#f59e0b] transition-all">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="clinica-distancia" class="block text-xs font-medium text-slate-400 mb-1">Distância Varginha (km)</label>
+                                <div class="relative">
+                                    <input type="number" id="clinica-distancia" inputmode="decimal" step="0.1" min="0" placeholder="Auto"
+                                        class="w-full bg-[#0f1115] border border-white/10 rounded-xl pl-3 pr-9 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-[#f59e0b] transition-all">
+                                    <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500">km</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="salvarClinica()"
+                            class="w-full py-2.5 px-4 rounded-xl bg-[#22c55e] hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span id="btn-salvar-clinica-texto">Cadastrar Clínica</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search Clinics -->
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="busca-lista-clinicas" placeholder="Buscar por nome ou cidade..." oninput="renderizarClinicas()"
+                        class="w-full bg-[#181b22] border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#22c55e] transition-all">
+                </div>
+
+                <!-- Clinics List -->
+                <div id="lista-clinicas" class="space-y-2.5">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Backup Section -->
+                <div class="bg-[#181b22]/80 rounded-2xl p-4 border border-white/10 space-y-2.5">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                        <i data-lucide="hard-drive-download" class="w-3.5 h-3.5 text-slate-400"></i>
+                        Backup dos Dados (Offline)
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="exportarBackup()"
+                            class="py-2.5 px-3 rounded-xl bg-[#0f1115] hover:bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="download" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+                            Exportar JSON
+                        </button>
+                        <button type="button" onclick="document.getElementById('input-importar-backup').click()"
+                            class="py-2.5 px-3 rounded-xl bg-[#0f1115] hover:bg-white/5 border border-white/10 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="upload" class="w-3.5 h-3.5 text-[#f59e0b]"></i>
+                            Importar JSON
+                        </button>
+                        <input type="file" id="input-importar-backup" accept=".json" class="hidden" onchange="importarBackup(event)">
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ABA 3: HISTÓRICO (COM FILTRO DE PERÍODO)   -->
+            <!-- ========================================== -->
+            <section id="tab-historico" class="hidden space-y-4 fade-in">
+
+                <!-- Filter Panel -->
+                <div class="bg-[#181b22] rounded-2xl p-4 border border-white/10 space-y-3 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+                            Filtro por Período
+                        </h2>
+                        <span id="badge-filtro-ativo" class="text-[11px] font-medium text-[#22c55e]">Hoje</span>
+                    </div>
+
+                    <!-- Quick Period Chips -->
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" id="chip-hoje" onclick="aplicarChipPeriodo('hoje')"
+                            class="py-1.5 px-2 rounded-lg text-xs font-semibold transition-all bg-[#22c55e] text-slate-950">
+                            Hoje
+                        </button>
+                        <button type="button" id="chip-7dias" onclick="aplicarChipPeriodo('7dias')"
+                            class="py-1.5 px-2 rounded-lg text-xs font-semibold transition-all bg-[#0f1115] text-slate-400 border border-white/10 hover:text-white">
+                            7 dias
+                        </button>
+                        <button type="button" id="chip-mes" onclick="aplicarChipPeriodo('mes')"
+                            class="py-1.5 px-2 rounded-lg text-xs font-semibold transition-all bg-[#0f1115] text-slate-400 border border-white/10 hover:text-white">
+                            Este Mês
+                        </button>
+                        <button type="button" id="chip-todos" onclick="aplicarChipPeriodo('todos')"
+                            class="py-1.5 px-2 rounded-lg text-xs font-semibold transition-all bg-[#0f1115] text-slate-400 border border-white/10 hover:text-white">
+                            Todos
+                        </button>
+                    </div>
+
+                    <!-- Date Range Inputs -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="filtro-data-inicio" class="block text-[11px] font-medium text-slate-400 mb-1">De</label>
+                            <input type="date" id="filtro-data-inicio" onchange="aoAlterarDataManual()"
+                                class="w-full bg-[#0f1115] border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#22c55e] transition-all">
+                        </div>
+                        <div>
+                            <label for="filtro-data-fim" class="block text-[11px] font-medium text-slate-400 mb-1">Até</label>
+                            <input type="date" id="filtro-data-fim" onchange="aoAlterarDataManual()"
+                                class="w-full bg-[#0f1115] border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#22c55e] transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Quick Search by Client/City -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="filtro-busca-historico" placeholder="Filtrar por cliente ou cidade..." oninput="renderizarHistorico()"
+                            class="w-full bg-[#0f1115] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#22c55e] transition-all">
+                    </div>
+                </div>
+
+                <!-- Dynamic Summary Cards (2x2 Grid) -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-[#181b22] rounded-2xl p-3.5 border border-[#22c55e]/25 shadow-sm">
+                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 mb-1">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+                            Recebido
+                        </div>
+                        <div id="resumo-recebido-periodo" class="text-lg font-extrabold text-[#22c55e] tracking-tight">R$ 0.00</div>
+                    </div>
+                    <div class="bg-[#181b22] rounded-2xl p-3.5 border border-[#f59e0b]/25 shadow-sm">
+                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 mb-1">
+                            <i data-lucide="milestone" class="w-3.5 h-3.5 text-[#f59e0b]"></i>
+                            Pedágios
+                        </div>
+                        <div id="resumo-pedagio-periodo" class="text-lg font-extrabold text-[#f59e0b] tracking-tight">R$ 0.00</div>
+                    </div>
+                    <div class="bg-[#181b22] rounded-2xl p-3.5 border border-white/10 shadow-sm">
+                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 mb-1">
+                            <i data-lucide="route" class="w-3.5 h-3.5 text-[#f59e0b]"></i>
+                            KM & Custo KM
+                        </div>
+                        <div id="resumo-km-periodo" class="text-xs font-bold text-white leading-snug">0 km • R$ 0.00</div>
+                    </div>
+                    <div class="bg-[#181b22] rounded-2xl p-3.5 border border-white/10 shadow-sm">
+                        <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 mb-1">
+                            <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+                            Atendimentos
+                        </div>
+                        <div id="resumo-qtd-periodo" class="text-lg font-extrabold text-white tracking-tight">0</div>
+                    </div>
+                </div>
+
+                <!-- History Header -->
+                <div class="flex items-center justify-between px-1">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Atendimentos no Período</h2>
+                    <span id="contador-historico" class="text-xs text-slate-500">0 registros</span>
+                </div>
+
+                <!-- History List -->
+                <div id="lista-historico" class="space-y-3">
+                    <!-- Injected via JS -->
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- Fixed Bottom Navigation Bar -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-[#0f1115]/95 backdrop-blur-lg border-t border-white/10 px-3 py-2 flex items-center justify-around">
+            <button type="button" onclick="mudarAba('gerar')" id="nav-gerar"
+                class="flex flex-col items-center justify-center gap-1 py-1.5 px-5 rounded-xl text-[#22c55e] transition-all">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">Gerar</span>
+            </button>
+            <button type="button" onclick="mudarAba('clinicas')" id="nav-clinicas"
+                class="flex flex-col items-center justify-center gap-1 py-1.5 px-5 rounded-xl text-slate-400 hover:text-slate-200 transition-all">
+                <i data-lucide="building-2" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">Clínicas</span>
+            </button>
+            <button type="button" onclick="mudarAba('historico')" id="nav-historico"
+                class="flex flex-col items-center justify-center gap-1 py-1.5 px-5 rounded-xl text-slate-400 hover:text-slate-200 transition-all">
+                <i data-lucide="history" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold">Histórico</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden w-max max-w-[90vw]">
+        <div id="toast-box" class="toast-enter bg-[#181b22] text-white border border-white/15 px-4 py-2.5 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+            <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-[#22c55e] shrink-0"></i>
+            <span id="toast-message">Mensagem copiada!</span>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (No native confirm/alert) -->
+    <div id="modal-confirmacao" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#181b22] border border-white/15 rounded-2xl max-w-xs w-full p-5 space-y-4 shadow-2xl fade-in">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose-500/15 flex items-center justify-center shrink-0">
+                    <i data-lucide="trash-2" class="w-5 h-5 text-rose-400"></i>
+                </div>
+                <div>
+                    <h3 id="modal-titulo" class="text-sm font-bold text-white">Confirmar exclusão</h3>
+                    <p id="modal-texto" class="text-xs text-slate-400 mt-0.5">Deseja realmente excluir este item?</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="fecharModalConfirmacao()"
+                    class="py-2.5 px-3 rounded-xl bg-[#0f1115] hover:bg-white/5 border border-white/10 text-xs font-semibold text-slate-300 transition-colors">
+                    Cancelar
+                </button>
+                <button type="button" id="btn-confirmar-modal"
+                    class="py-2.5 px-3 rounded-xl bg-rose-500 hover:bg-rose-400 text-xs font-bold text-white transition-colors">
+                    Excluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // CONSTANTS, OFFLINE DISTANCE TABLE & STORAGE
+        // ==========================================
+        const STORAGE_CLINICAS = 'rotafacil_clinicas_v1';
+        const STORAGE_HISTORICO = 'rotafacil_historico_v1';
+        const STORAGE_VALOR_KM = 'rotafacil_valor_km_v1';
+
+        // Varginha - MG coordinates (lon, lat for OSRM)
+        const VARGINHA_LON = -45.4328;
+        const VARGINHA_LAT = -21.5515;
+
+        // Offline road distances (one-way, km) from Varginha - MG
+        const DISTANCIAS_VARGINHA = {
+            'varginha': 0,
+            'eloi mendes': 19,
+            'tres pontas': 29,
+            'tres coracoes': 31,
+            'carmo da cachoeira': 37,
+            'monsenhor paulo': 37,
+            'santana da vargem': 45,
+            'nepomuceno': 46,
+            'paraguacu': 49,
+            'boa esperanca': 55,
+            'campanha': 57,
+            'coqueiral': 58,
+            'cambuquira': 61,
+            'sao goncalo do sapucai': 64,
+            'campos gerais': 65,
+            'machado': 68,
+            'lavras': 68,
+            'alfenas': 77,
+            'guape': 95,
+            'perdoes': 96,
+            'caxambu': 98,
+            'campo belo': 109,
+            'sao lourenco': 112,
+            'pouso alegre': 118,
+            'muzambinho': 127,
+            'itajuba': 136,
+            'guaxupe': 142,
+            'oliveira': 145,
+            'pocos de caldas': 147,
+            'passos': 174,
+            'sao sebastiao do paraiso': 215
+        };
+
+        let state = {
+            abaAtiva: 'gerar',
+            tipoOperacao: 'RETIRADA', // 'RETIRADA' | 'INSTALAÇÃO'
+            valorKm: 1.50,
+            filtroChip: 'hoje', // 'hoje' | '7dias' | 'mes' | 'todos' | 'custom'
+            clinicas: [],
+            historico: []
+        };
+
+        let toastTimer = null;
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            carregarDadosLocalStorage();
+            definirDataHoje();
+            definirHoraAtual();
+            document.getElementById('input-valor-km').value = state.valorKm.toFixed(2);
+            aplicarChipPeriodo('hoje', false);
+            atualizarPreview();
+            renderizarClinicas();
+            renderizarHistorico();
+            lucide.createIcons();
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                const dropdown = document.getElementById('dropdown-clinicas');
+                const input = document.getElementById('busca-clinica-gerar');
+                if (!dropdown.contains(e.target) && e.target !== input) {
+                    dropdown.classList.add('hidden');
+                }
+            });
+        });
+
+        function normalizarTexto(texto) {
+            if (!texto) return '';
+            return texto
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        function buscarDistanciaOffline(cidade) {
+            const norm = normalizarTexto(cidade);
+            if (!norm) return null;
+            if (Object.prototype.hasOwnProperty.call(DISTANCIAS_VARGINHA, norm)) {
+                return DISTANCIAS_VARGINHA[norm];
+            }
+            return null;
+        }
+
+        function obterDataLocalISO(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function carregarDadosLocalStorage() {
+            try {
+                const valorKmSalvo = localStorage.getItem(STORAGE_VALOR_KM);
+                if (valorKmSalvo !== null && !isNaN(parseFloat(valorKmSalvo))) {
+                    state.valorKm = parseFloat(valorKmSalvo);
+                }
+
+                const clinicasSalvas = localStorage.getItem(STORAGE_CLINICAS);
+                if (clinicasSalvas) {
+                    state.clinicas = JSON.parse(clinicasSalvas);
+                } else {
+                    // Default initial clinic example
+                    state.clinicas = [
+                        {
+                            id: 'cli-' + Date.now(),
+                            nome: 'Tamiris Bramson',
+                            cidade: 'Três Pontas',
+                            pedagio: 0,
+                            distanciaKm: 29
+                        }
+                    ];
+                    salvarClinicasStorage();
+                }
+
+                const historicoSalvo = localStorage.getItem(STORAGE_HISTORICO);
+                if (historicoSalvo) {
+                    state.historico = JSON.parse(historicoSalvo);
+                }
+            } catch (err) {
+                console.error('Erro ao carregar dados:', err);
+                state.clinicas = [];
+                state.historico = [];
+            }
+        }
+
+        function salvarClinicasStorage() {
+            try {
+                localStorage.setItem(STORAGE_CLINICAS, JSON.stringify(state.clinicas));
+            } catch (err) {
+                mostrarToast('Erro ao salvar clínicas no aparelho.', 'erro');
+            }
+        }
+
+        function salvarHistoricoStorage() {
+            try {
+                localStorage.setItem(STORAGE_HISTORICO, JSON.stringify(state.historico));
+            } catch (err) {
+                mostrarToast('Erro ao salvar histórico no aparelho.', 'erro');
+            }
+        }
+
+        // ==========================================
+        // NAVIGATION
+        // ==========================================
+        function mudarAba(aba) {
+            state.abaAtiva = aba;
+            const abas = ['gerar', 'clinicas', 'historico'];
+            const subtitulos = {
+                gerar: 'Gerador de Mensagens',
+                clinicas: 'Cadastro de Clínicas',
+                historico: 'Histórico por Período'
+            };
+
+            document.getElementById('header-subtitle').textContent = subtitulos[aba];
+
+            abas.forEach(item => {
+                const sec = document.getElementById(`tab-${item}`);
+                const nav = document.getElementById(`nav-${item}`);
+                if (item === aba) {
+                    sec.classList.remove('hidden');
+                    nav.classList.remove('text-slate-400', 'hover:text-slate-200');
+                    nav.classList.add('text-[#22c55e]');
+                } else {
+                    sec.classList.add('hidden');
+                    nav.classList.remove('text-[#22c55e]');
+                    nav.classList.add('text-slate-400', 'hover:text-slate-200');
+                }
+            });
+
+            if (aba === 'historico') {
+                renderizarHistorico();
+            } else if (aba === 'clinicas') {
+                renderizarClinicas();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // TAB 1: GERAR MENSAGEM & CÁLCULO DE KM
+        // ==========================================
+        function setTipoOperacao(tipo) {
+            state.tipoOperacao = tipo;
+            const btnRetirada = document.getElementById('btn-tipo-retirada');
+            const btnInstalacao = document.getElementById('btn-tipo-instalacao');
+
+            if (tipo === 'RETIRADA') {
+                btnRetirada.className = 'flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-bold text-sm transition-all duration-200 bg-[#f59e0b] text-slate-950 shadow-lg shadow-[#f59e0b]/25';
+                btnInstalacao.className = 'flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-bold text-sm transition-all duration-200 text-slate-400 hover:text-slate-200';
+            } else {
+                btnInstalacao.className = 'flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-bold text-sm transition-all duration-200 bg-[#22c55e] text-slate-950 shadow-lg shadow-[#22c55e]/25';
+                btnRetirada.className = 'flex items-center justify-center gap-2 py-3 px-3 rounded-xl font-bold text-sm transition-all duration-200 text-slate-400 hover:text-slate-200';
+            }
+            atualizarPreview();
+        }
+
+        function definirDataHoje() {
+            document.getElementById('input-data').value = obterDataLocalISO();
+        }
+
+        function definirHoraAtual() {
+            const agora = new Date();
+            const hh = String(agora.getHours()).padStart(2, '0');
+            const mm = String(agora.getMinutes()).padStart(2, '0');
+            document.getElementById('input-hora').value = `${hh}:${mm}`;
+            atualizarPreview();
+        }
+
+        function aoDigitarCidade() {
+            const cidade = document.getElementById('input-cidade').value;
+            const distOffline = buscarDistanciaOffline(cidade);
+            const badge = document.getElementById('badge-origem-km');
+
+            if (distOffline !== null) {
+                document.getElementById('input-distancia-ida').value = distOffline;
+                badge.textContent = 'Tabela Offline (Sul de MG)';
+                badge.className = 'text-[10px] font-semibold text-[#22c55e] bg-[#22c55e]/10 px-2 py-0.5 rounded-md';
+            } else {
+                badge.textContent = 'Manual / Online';
+                badge.className = 'text-[10px] font-medium text-slate-400 bg-white/5 px-2 py-0.5 rounded-md';
+            }
+            atualizarPreview();
+        }
+
+        function aoAlterarValorKm() {
+            const val = parseValor('input-valor-km');
+            state.valorKm = val;
+            try {
+                localStorage.setItem(STORAGE_VALOR_KM, String(val));
+            } catch (e) {}
+            atualizarPreview();
+        }
+
+        async function calcularRotaOnline() {
+            const cidade = document.getElementById('input-cidade').value.trim();
+            if (!cidade) {
+                mostrarToast('Digite a cidade destino primeiro.', 'erro');
+                document.getElementById('input-cidade').focus();
+                return;
+            }
+
+            const btn = document.getElementById('btn-calcular-rota');
+            const icon = document.getElementById('icon-calcular-rota');
+            const texto = document.getElementById('texto-calcular-rota');
+            const badge = document.getElementById('badge-origem-km');
+
+            btn.disabled = true;
+            texto.textContent = 'Calculando...';
+            icon.setAttribute('data-lucide', 'loader-2');
+            icon.classList.add('spin');
+            lucide.createIcons();
+
+            try {
+                // 1. Geocode city via Nominatim (OpenStreetMap)
+                const query = encodeURIComponent(`${cidade}, Minas Gerais, Brasil`);
+                const nomRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`, {
+                    headers: { 'Accept-Language': 'pt-BR' }
+                });
+                let nomData = await nomRes.json();
+
+                // Fallback to Brazil-wide if not found in MG
+                if (!nomData || nomData.length === 0) {
+                    const queryBr = encodeURIComponent(`${cidade}, Brasil`);
+                    const nomResBr = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${queryBr}`, {
+                        headers: { 'Accept-Language': 'pt-BR' }
+                    });
+                    nomData = await nomResBr.json();
+                }
+
+                if (!nomData || nomData.length === 0) {
+                    throw new Error('Cidade não encontrada no mapa.');
+                }
+
+                const destLat = parseFloat(nomData[0].lat);
+                const destLon = parseFloat(nomData[0].lon);
+
+                // 2. Route distance via OSRM
+                const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${VARGINHA_LON},${VARGINHA_LAT};${destLon},${destLat}?overview=false`;
+                const osrmRes = await fetch(osrmUrl);
+                const osrmData = await osrmRes.json();
+
+                if (!osrmData || osrmData.code !== 'Ok' || !osrmData.routes || osrmData.routes.length === 0) {
+                    throw new Error('Não foi possível traçar a rota.');
+                }
+
+                const distanciaKm = Math.round(osrmData.routes[0].distance / 1000);
+                document.getElementById('input-distancia-ida').value = distanciaKm;
+                badge.textContent = 'Rota Online (OSRM)';
+                badge.className = 'text-[10px] font-semibold text-[#f59e0b] bg-[#f59e0b]/10 px-2 py-0.5 rounded-md';
+
+                atualizarPreview();
+                mostrarToast(`Rota calculada: ${distanciaKm} km (ida) de Varginha!`);
+            } catch (err) {
+                console.error(err);
+                mostrarToast(err.message || 'Erro ao calcular rota online. Verifique sua conexão.', 'erro');
+            } finally {
+                btn.disabled = false;
+                texto.textContent = 'Calcular rota online';
+                icon.setAttribute('data-lucide', 'navigation');
+                icon.classList.remove('spin');
+                lucide.createIcons();
+            }
+        }
+
+        function parseValor(id) {
+            const el = document.getElementById(id);
+            if (!el) return 0;
+            const val = parseFloat(el.value);
+            return isNaN(val) || val < 0 ? 0 : val;
+        }
+
+        function formatarMoeda(valor) {
+            return `R$ ${Number(valor || 0).toFixed(2)}`;
+        }
+
+        function gerarTextoMensagem() {
+            const cabecalho = state.tipoOperacao === 'RETIRADA' ? '🚚 RETIRADA' : '📦 INSTALAÇÃO';
+            const cliente = document.getElementById('input-cliente').value.trim();
+            const cidade = document.getElementById('input-cidade').value.trim();
+            const dataISO = document.getElementById('input-data').value || obterDataLocalISO();
+            const hora = document.getElementById('input-hora').value.trim();
+
+            const cartao = parseValor('input-cartao');
+            const dinheiro = parseValor('input-dinheiro');
+            const pix = parseValor('input-pix');
+            const pedagio = parseValor('input-pedagio');
+
+            // Total sums ONLY Cartão + Dinheiro + Pix (NEVER Pedágio or KM)
+            const total = cartao + dinheiro + pix;
+
+            // KM Calculation
+            const distanciaIda = parseValor('input-distancia-ida');
+            const idaEVolta = document.getElementById('toggle-ida-volta').checked;
+            const valorKm = parseValor('input-valor-km');
+            const kmTotal = idaEVolta ? distanciaIda * 2 : distanciaIda;
+            const custoKm = kmTotal * valorKm;
+            const incluirKm = document.getElementById('check-incluir-km').checked;
+
+            let blocos = [];
+            blocos.push(cabecalho);
+            blocos.push(`👤 Cliente: ${cliente || '...'}`);
+            blocos.push(`📍 Cidade: ${cidade || '...'}`);
+            blocos.push(`🕒 Hora: ${hora || '--:--'}`);
+
+            // Payment lines (grouped together without blank lines between them)
+            let linhasPagamento = [];
+            if (cartao > 0) linhasPagamento.push(`💳 Cartão: ${formatarMoeda(cartao)}`);
+            if (dinheiro > 0) linhasPagamento.push(`💵 Dinheiro: ${formatarMoeda(dinheiro)}`);
+            if (pix > 0) linhasPagamento.push(`💠 Pix: ${formatarMoeda(pix)}`);
+
+            if (linhasPagamento.length > 0) {
+                blocos.push(linhasPagamento.join('\n'));
+            }
+
+            if (total > 0) {
+                blocos.push(`💰 Total: ${formatarMoeda(total)}`);
+            }
+
+            // Pedágio separated below Total (never summed into Total)
+            if (pedagio > 0) {
+                blocos.push(`🛣️ Pedágio: ${formatarMoeda(pedagio)}`);
+            }
+
+            // Optional Deslocamento (KM) separated below (never summed into Total)
+            if (incluirKm && kmTotal > 0) {
+                const kmFormatado = Number.isInteger(kmTotal) ? kmTotal : kmTotal.toFixed(1);
+                blocos.push(`🚗 Deslocamento: ${kmFormatado} km (${formatarMoeda(custoKm)})`);
+            }
+
+            return {
+                texto: blocos.join('\n\n'),
+                cliente,
+                cidade,
+                dataISO,
+                hora,
+                cartao,
+                dinheiro,
+                pix,
+                total,
+                pedagio,
+                distanciaIda,
+                idaEVolta,
+                kmTotal,
+                valorKm,
+                custoKm
+            };
+        }
+
+        function atualizarPreview() {
+            const dados = gerarTextoMensagem();
+            document.getElementById('preview-mensagem').textContent = dados.texto;
+            document.getElementById('display-total').textContent = formatarMoeda(dados.total);
+            document.getElementById('preview-bubble-time').textContent = dados.hora || '--:--';
+
+            const kmFormatado = Number.isInteger(dados.kmTotal) ? dados.kmTotal : dados.kmTotal.toFixed(1);
+            document.getElementById('display-km-total').textContent = `${kmFormatado} km`;
+            document.getElementById('display-custo-km').textContent = formatarMoeda(dados.custoKm);
+        }
+
+        function filtrarClinicasDropdown(mostrarTodos = false) {
+            const input = document.getElementById('busca-clinica-gerar');
+            const btnLimpar = document.getElementById('btn-limpar-busca-gerar');
+            const dropdown = document.getElementById('dropdown-clinicas');
+            const termo = normalizarTexto(input.value);
+
+            if (termo.length > 0) {
+                btnLimpar.classList.remove('hidden');
+            } else {
+                btnLimpar.classList.add('hidden');
+            }
+
+            const filtradas = state.clinicas.filter(c =>
+                normalizarTexto(c.nome).includes(termo) ||
+                normalizarTexto(c.cidade).includes(termo)
+            );
+
+            if (filtradas.length === 0) {
+                dropdown.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">Nenhuma clínica encontrada. Digite livremente abaixo.</div>`;
+            } else {
+                dropdown.innerHTML = filtradas.map(c => `
+                    <button type="button" onclick="selecionarClinicaParaGerar('${c.id}')"
+                        class="w-full text-left px-3.5 py-2.5 hover:bg-white/5 transition-colors flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-white truncate">${escapeHTML(c.nome)}</div>
+                            <div class="text-xs text-slate-400 truncate">${escapeHTML(c.cidade)}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${c.distanciaKm > 0 ? `<span class="text-[10px] font-medium text-slate-300 bg-white/5 px-1.5 py-0.5 rounded-md">${c.distanciaKm} km</span>` : ''}
+                            ${c.pedagio > 0 ? `<span class="text-[10px] font-medium text-[#f59e0b] bg-[#f59e0b]/10 px-1.5 py-0.5 rounded-md">🛣️ ${formatarMoeda(c.pedagio)}</span>` : ''}
+                        </div>
+                    </button>
+                `).join('');
+            }
+
+            if (mostrarTodos || termo.length > 0) {
+                dropdown.classList.remove('hidden');
+            }
+        }
+
+        function limparBuscaDropdown() {
+            document.getElementById('busca-clinica-gerar').value = '';
+            document.getElementById('btn-limpar-busca-gerar').classList.add('hidden');
+            document.getElementById('dropdown-clinicas').classList.add('hidden');
+        }
+
+        function selecionarClinicaParaGerar(id) {
+            const clinica = state.clinicas.find(c => c.id === id);
+            if (!clinica) return;
+
+            document.getElementById('input-cliente').value = clinica.nome;
+            document.getElementById('input-cidade').value = clinica.cidade;
+            document.getElementById('input-pedagio').value = clinica.pedagio > 0 ? clinica.pedagio.toFixed(2) : '';
+
+            // Auto-fill distance from clinic record or offline table
+            const badge = document.getElementById('badge-origem-km');
+            if (clinica.distanciaKm !== undefined && clinica.distanciaKm !== null && clinica.distanciaKm !== '') {
+                document.getElementById('input-distancia-ida').value = clinica.distanciaKm;
+                badge.textContent = 'Padrão da Clínica';
+                badge.className = 'text-[10px] font-semibold text-[#22c55e] bg-[#22c55e]/10 px-2 py-0.5 rounded-md';
+            } else {
+                aoDigitarCidade();
+            }
+
+            document.getElementById('busca-clinica-gerar').value = clinica.nome;
+            document.getElementById('btn-limpar-busca-gerar').classList.remove('hidden');
+            document.getElementById('dropdown-clinicas').classList.add('hidden');
+
+            definirHoraAtual();
+            atualizarPreview();
+            mostrarToast(`Clínica "${clinica.nome}" selecionada!`);
+        }
+
+        function limparFormulario() {
+            document.getElementById('busca-clinica-gerar').value = '';
+            document.getElementById('btn-limpar-busca-gerar').classList.add('hidden');
+            document.getElementById('input-cliente').value = '';
+            document.getElementById('input-cidade').value = '';
+            document.getElementById('input-cartao').value = '';
+            document.getElementById('input-dinheiro').value = '';
+            document.getElementById('input-pix').value = '';
+            document.getElementById('input-pedagio').value = '';
+            document.getElementById('input-distancia-ida').value = '';
+            document.getElementById('badge-origem-km').textContent = 'Offline / Manual';
+            document.getElementById('badge-origem-km').className = 'text-[10px] font-medium text-slate-400 bg-white/5 px-2 py-0.5 rounded-md';
+            definirDataHoje();
+            definirHoraAtual();
+            atualizarPreview();
+            mostrarToast('Campos limpos!');
+        }
+
+        function registrarNoHistorico(dados) {
+            const registro = {
+                id: 'hist-' + Date.now(),
+                timestamp: Date.now(),
+                dataISO: dados.dataISO,
+                tipo: state.tipoOperacao,
+                cliente: dados.cliente || 'Cliente avulso',
+                cidade: dados.cidade || 'Não informada',
+                hora: dados.hora || '--:--',
+                cartao: dados.cartao,
+                dinheiro: dados.dinheiro,
+                pix: dados.pix,
+                total: dados.total,
+                pedagio: dados.pedagio,
+                kmTotal: dados.kmTotal,
+                custoKm: dados.custoKm,
+                mensagem: dados.texto
+            };
+
+            state.historico.unshift(registro);
+            salvarHistoricoStorage();
+        }
+
+        function enviarWhatsApp() {
+            const dados = gerarTextoMensagem();
+            if (!dados.cliente) {
+                mostrarToast('Preencha o nome do Cliente antes de enviar.', 'erro');
+                document.getElementById('input-cliente').focus();
+                return;
+            }
+            registrarNoHistorico(dados);
+            const url = `https://wa.me/?text=${encodeURIComponent(dados.texto)}`;
+            window.open(url, '_blank');
+            mostrarToast('Salvo no histórico e abrindo WhatsApp!');
+        }
+
+        function copiarMensagemAtual() {
+            const dados = gerarTextoMensagem();
+            if (!dados.cliente) {
+                mostrarToast('Preencha o nome do Cliente antes de copiar.', 'erro');
+                document.getElementById('input-cliente').focus();
+                return;
+            }
+            registrarNoHistorico(dados);
+            copiarTextoClipboard(dados.texto, 'Mensagem copiada e salva no histórico!');
+        }
+
+        // ==========================================
+        // TAB 2: CLÍNICAS (CRUD & BACKUP)
+        // ==========================================
+        function aoDigitarCidadeClinica() {
+            const cidade = document.getElementById('clinica-cidade').value;
+            const distOffline = buscarDistanciaOffline(cidade);
+            if (distOffline !== null) {
+                document.getElementById('clinica-distancia').value = distOffline;
+            }
+        }
+
+        function salvarClinica() {
+            const idEdit = document.getElementById('clinica-edit-id').value;
+            const nome = document.getElementById('clinica-nome').value.trim();
+            const cidade = document.getElementById('clinica-cidade').value.trim();
+            const pedagio = parseValor('clinica-pedagio');
+            const distRaw = document.getElementById('clinica-distancia').value;
+            const distanciaKm = distRaw !== '' ? parseValor('clinica-distancia') : (buscarDistanciaOffline(cidade) || 0);
+
+            if (!nome || !cidade) {
+                mostrarToast('Preencha o Nome e a Cidade da clínica.', 'erro');
+                return;
+            }
+
+            if (idEdit) {
+                const idx = state.clinicas.findIndex(c => c.id === idEdit);
+                if (idx !== -1) {
+                    state.clinicas[idx] = { id: idEdit, nome, cidade, pedagio, distanciaKm };
+                    mostrarToast('Clínica atualizada com sucesso!');
+                }
+                cancelarEdicaoClinica();
+            } else {
+                state.clinicas.unshift({
+                    id: 'cli-' + Date.now(),
+                    nome,
+                    cidade,
+                    pedagio,
+                    distanciaKm
+                });
+                document.getElementById('clinica-nome').value = '';
+                document.getElementById('clinica-cidade').value = '';
+                document.getElementById('clinica-pedagio').value = '';
+                document.getElementById('clinica-distancia').value = '';
+                mostrarToast('Clínica cadastrada!');
+            }
+
+            salvarClinicasStorage();
+            renderizarClinicas();
+        }
+
+        function editarClinica(id) {
+            const c = state.clinicas.find(item => item.id === id);
+            if (!c) return;
+
+            document.getElementById('clinica-edit-id').value = c.id;
+            document.getElementById('clinica-nome').value = c.nome;
+            document.getElementById('clinica-cidade').value = c.cidade;
+            document.getElementById('clinica-pedagio').value = c.pedagio > 0 ? c.pedagio.toFixed(2) : '';
+            document.getElementById('clinica-distancia').value = c.distanciaKm > 0 ? c.distanciaKm : '';
+
+            document.getElementById('form-clinica-titulo').innerHTML = `<i data-lucide="edit-3" class="w-4 h-4 text-[#f59e0b]"></i> Editar Clínica`;
+            document.getElementById('btn-salvar-clinica-texto').textContent = 'Salvar Alterações';
+            document.getElementById('btn-cancelar-edicao').classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function cancelarEdicaoClinica() {
+            document.getElementById('clinica-edit-id').value = '';
+            document.getElementById('clinica-nome').value = '';
+            document.getElementById('clinica-cidade').value = '';
+            document.getElementById('clinica-pedagio').value = '';
+            document.getElementById('clinica-distancia').value = '';
+
+            document.getElementById('form-clinica-titulo').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4 text-[#22c55e]"></i> Nova Clínica`;
+            document.getElementById('btn-salvar-clinica-texto').textContent = 'Cadastrar Clínica';
+            document.getElementById('btn-cancelar-edicao').classList.add('hidden');
+            lucide.createIcons();
+        }
+
+        function confirmarExcluirClinica(id) {
+            const c = state.clinicas.find(item => item.id === id);
+            if (!c) return;
+            abrirModalConfirmacao(
+                'Excluir Clínica',
+                `Deseja remover "${c.nome}" da sua lista?`,
+                () => {
+                    state.clinicas = state.clinicas.filter(item => item.id !== id);
+                    salvarClinicasStorage();
+                    renderizarClinicas();
+                    mostrarToast('Clínica removida.');
+                }
+            );
+        }
+
+        function usarClinicaNoGerador(id) {
+            selecionarClinicaParaGerar(id);
+            mudarAba('gerar');
+        }
+
+        function renderizarClinicas() {
+            const container = document.getElementById('lista-clinicas');
+            const termo = normalizarTexto(document.getElementById('busca-lista-clinicas').value || '');
+
+            const filtradas = state.clinicas.filter(c =>
+                normalizarTexto(c.nome).includes(termo) ||
+                normalizarTexto(c.cidade).includes(termo)
+            );
+
+            if (filtradas.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-[#181b22]/50 border border-white/10 rounded-2xl p-6 text-center space-y-2">
+                        <i data-lucide="building-2" class="w-8 h-8 text-slate-600 mx-auto"></i>
+                        <p class="text-sm text-slate-400">Nenhuma clínica encontrada.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtradas.map(c => `
+                <div class="bg-[#181b22] rounded-2xl p-3.5 border border-white/10 flex items-center justify-between gap-3 shadow-sm">
+                    <div class="min-w-0 flex-1">
+                        <h3 class="text-sm font-bold text-white truncate">${escapeHTML(c.nome)}</h3>
+                        <div class="flex items-center flex-wrap gap-1.5 mt-1">
+                            <span class="text-xs text-slate-400 flex items-center gap-1">
+                                <i data-lucide="map-pin" class="w-3 h-3 text-[#22c55e]"></i>
+                                ${escapeHTML(c.cidade)}
+                            </span>
+                            ${c.distanciaKm > 0 ? `
+                                <span class="text-[10px] font-medium text-slate-300 bg-white/5 px-1.5 py-0.5 rounded-md">
+                                    🚗 ${c.distanciaKm} km
+                                </span>
+                            ` : ''}
+                            ${c.pedagio > 0 ? `
+                                <span class="text-[10px] font-medium text-[#f59e0b] bg-[#f59e0b]/10 px-1.5 py-0.5 rounded-md">
+                                    🛣️ ${formatarMoeda(c.pedagio)}
+                                </span>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="usarClinicaNoGerador('${c.id}')"
+                            class="px-3 py-2 rounded-xl bg-[#22c55e]/15 hover:bg-[#22c55e] text-[#22c55e] hover:text-slate-950 font-bold text-xs transition-all">
+                            Usar
+                        </button>
+                        <button type="button" onclick="editarClinica('${c.id}')" title="Editar"
+                            class="p-2 rounded-xl bg-[#0f1115] hover:bg-white/10 text-slate-300 transition-colors">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="confirmarExcluirClinica('${c.id}')" title="Excluir"
+                            class="p-2 rounded-xl bg-[#0f1115] hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function exportarBackup() {
+            const payload = {
+                versao: 2,
+                exportadoEm: new Date().toISOString(),
+                valorKm: state.valorKm,
+                clinicas: state.clinicas,
+                historico: state.historico
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rotafacil-backup-${obterDataLocalISO()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            mostrarToast('Backup JSON exportado!');
+        }
+
+        function importarBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const dados = JSON.parse(e.target.result);
+                    if (typeof dados.valorKm === 'number') {
+                        state.valorKm = dados.valorKm;
+                        localStorage.setItem(STORAGE_VALOR_KM, String(state.valorKm));
+                        document.getElementById('input-valor-km').value = state.valorKm.toFixed(2);
+                    }
+                    if (Array.isArray(dados.clinicas)) {
+                        state.clinicas = dados.clinicas;
+                        salvarClinicasStorage();
+                    }
+                    if (Array.isArray(dados.historico)) {
+                        state.historico = dados.historico;
+                        salvarHistoricoStorage();
+                    }
+                    atualizarPreview();
+                    renderizarClinicas();
+                    renderizarHistorico();
+                    mostrarToast('Backup importado com sucesso!');
+                } catch (err) {
+                    mostrarToast('Arquivo de backup inválido.', 'erro');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ==========================================
+        // TAB 3: HISTÓRICO & FILTRO POR PERÍODO
+        // ==========================================
+        function aplicarChipPeriodo(tipo, render = true) {
+            state.filtroChip = tipo;
+            const hoje = new Date();
+            const hojeISO = obterDataLocalISO(hoje);
+
+            let inicioISO = '';
+            let fimISO = '';
+            let label = '';
+
+            if (tipo === 'hoje') {
+                inicioISO = hojeISO;
+                fimISO = hojeISO;
+                label = 'Hoje';
+            } else if (tipo === '7dias') {
+                const d7 = new Date(hoje);
+                d7.setDate(hoje.getDate() - 6);
+                inicioISO = obterDataLocalISO(d7);
+                fimISO = hojeISO;
+                label = 'Últimos 7 dias';
+            } else if (tipo === 'mes') {
+                const primeiroDia = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+                inicioISO = obterDataLocalISO(primeiroDia);
+                fimISO = hojeISO;
+                label = 'Este Mês';
+            } else {
+                inicioISO = '';
+                fimISO = '';
+                label = 'Todo o período';
+            }
+
+            document.getElementById('filtro-data-inicio').value = inicioISO;
+            document.getElementById('filtro-data-fim').value = fimISO;
+            document.getElementById('badge-filtro-ativo').textContent = label;
+
+            atualizarEstiloChips(tipo);
+            if (render) renderizarHistorico();
+        }
+
+        function aoAlterarDataManual() {
+            state.filtroChip = 'custom';
+            document.getElementById('badge-filtro-ativo').textContent = 'Período personalizado';
+            atualizarEstiloChips('custom');
+            renderizarHistorico();
+        }
+
+        function atualizarEstiloChips(ativo) {
+            const chips = ['hoje', '7dias', 'mes', 'todos'];
+            chips.forEach(c => {
+                const el = document.getElementById(`chip-${c}`);
+                if (!el) return;
+                if (c === ativo) {
+                    el.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-[#22c55e] text-slate-950';
+                } else {
+                    el.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold transition-all bg-[#0f1115] text-slate-400 border border-white/10 hover:text-white';
+                }
+            });
+        }
+
+        function renderizarHistorico() {
+            const container = document.getElementById('lista-historico');
+            const dataInicio = document.getElementById('filtro-data-inicio').value;
+            const dataFim = document.getElementById('filtro-data-fim').value;
+            const busca = normalizarTexto(document.getElementById('filtro-busca-historico').value || '');
+
+            // Filter & sort newest first
+            const filtrados = state.historico
+                .filter(item => {
+                    const d = item.dataISO || '';
+                    if (dataInicio && d < dataInicio) return false;
+                    if (dataFim && d > dataFim) return false;
+                    if (busca) {
+                        const matchCliente = normalizarTexto(item.cliente).includes(busca);
+                        const matchCidade = normalizarTexto(item.cidade).includes(busca);
+                        if (!matchCliente && !matchCidade) return false;
+                    }
+                    return true;
+                })
+                .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            // Dynamic Period Totals
+            let totalRecebido = 0;
+            let totalPedagio = 0;
+            let totalKm = 0;
+            let totalCustoKm = 0;
+
+            filtrados.forEach(item => {
+                totalRecebido += (item.total || 0);
+                totalPedagio += (item.pedagio || 0);
+                totalKm += (item.kmTotal || 0);
+                totalCustoKm += (item.custoKm || 0);
+            });
+
+            const kmResumoFmt = Number.isInteger(totalKm) ? totalKm : totalKm.toFixed(1);
+            document.getElementById('resumo-recebido-periodo').textContent = formatarMoeda(totalRecebido);
+            document.getElementById('resumo-pedagio-periodo').textContent = formatarMoeda(totalPedagio);
+            document.getElementById('resumo-km-periodo').textContent = `${kmResumoFmt} km • ${formatarMoeda(totalCustoKm)}`;
+            document.getElementById('resumo-qtd-periodo').textContent = String(filtrados.length);
+            document.getElementById('contador-historico').textContent = `${filtrados.length} registro${filtrados.length === 1 ? '' : 's'}`;
+
+            if (filtrados.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-[#181b22]/50 border border-white/10 rounded-2xl p-8 text-center space-y-2">
+                        <i data-lucide="history" class="w-8 h-8 text-slate-600 mx-auto"></i>
+                        <p class="text-sm text-slate-400">Nenhum atendimento encontrado neste período.</p>
+                        <p class="text-xs text-slate-500">Ajuste as datas acima ou gere uma nova mensagem.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtrados.map(item => {
+                const isRetirada = item.tipo === 'RETIRADA';
+                const badgeClass = isRetirada
+                    ? 'bg-[#f59e0b]/15 text-[#f59e0b] border-[#f59e0b]/30'
+                    : 'bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/30';
+                const emoji = isRetirada ? '🚚' : '📦';
+                const dataFormatada = item.dataISO ? item.dataISO.split('-').reverse().join('/') : '';
+                const kmItemFmt = item.kmTotal ? (Number.isInteger(item.kmTotal) ? item.kmTotal : item.kmTotal.toFixed(1)) : 0;
+
+                return `
+                    <div class="bg-[#181b22] rounded-2xl p-4 border border-white/10 space-y-3 shadow-sm">
+                        <div class="flex items-start justify-between gap-2">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">
+                                ${emoji} ${item.tipo}
+                            </span>
+                            <span class="text-[11px] text-slate-400 font-medium">${dataFormatada} • ${escapeHTML(item.hora)}</span>
+                        </div>
+
+                        <div>
+                            <h3 class="text-sm font-bold text-white">${escapeHTML(item.cliente)}</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">📍 ${escapeHTML(item.cidade)}</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t border-white/10 text-xs">
+                            <div>
+                                <span class="text-slate-400">Recebido:</span>
+                                <span class="font-bold text-[#22c55e] ml-1">${formatarMoeda(item.total || 0)}</span>
+                            </div>
+                            ${item.pedagio > 0 ? `
+                                <div>
+                                    <span class="text-slate-400">Pedágio:</span>
+                                    <span class="font-bold text-[#f59e0b] ml-1">${formatarMoeda(item.pedagio)}</span>
+                                </div>
+                            ` : ''}
+                            ${item.kmTotal > 0 ? `
+                                <div>
+                                    <span class="text-slate-400">KM:</span>
+                                    <span class="font-bold text-slate-200 ml-1">${kmItemFmt} km (${formatarMoeda(item.custoKm || 0)})</span>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        <div class="grid grid-cols-5 gap-2 pt-1">
+                            <button type="button" onclick="copiarDoHistorico('${item.id}')"
+                                class="col-span-2 py-2 px-2.5 rounded-xl bg-[#0f1115] hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 flex items-center justify-center gap-1.5 transition-colors">
+                                <i data-lucide="copy" class="w-3.5 h-3.5 text-[#22c55e]"></i>
+                                Copiar
+                            </button>
+                            <button type="button" onclick="reenviarWhatsAppHistorico('${item.id}')"
+                                class="col-span-2 py-2 px-2.5 rounded-xl bg-[#22c55e]/15 hover:bg-[#22c55e] text-[#22c55e] hover:text-slate-950 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                                WhatsApp
+                            </button>
+                            <button type="button" onclick="confirmarExcluirHistorico('${item.id}')" title="Excluir"
+                                class="col-span-1 py-2 rounded-xl bg-[#0f1115] hover:bg-rose-500/20 border border-white/10 text-slate-400 hover:text-rose-400 flex items-center justify-center transition-colors">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function copiarDoHistorico(id) {
+            const item = state.historico.find(h => h.id === id);
+            if (!item) return;
+            copiarTextoClipboard(item.mensagem, 'Mensagem copiada novamente!');
+        }
+
+        function reenviarWhatsAppHistorico(id) {
+            const item = state.historico.find(h => h.id === id);
+            if (!item) return;
+            const url = `https://wa.me/?text=${encodeURIComponent(item.mensagem)}`;
+            window.open(url, '_blank');
+        }
+
+        function confirmarExcluirHistorico(id) {
+            abrirModalConfirmacao(
+                'Excluir Registro',
+                'Deseja remover este atendimento do histórico?',
+                () => {
+                    state.historico = state.historico.filter(h => h.id !== id);
+                    salvarHistoricoStorage();
+                    renderizarHistorico();
+                    mostrarToast('Registro removido do histórico.');
+                }
+            );
+        }
+
+        // ==========================================
+        // UTILITIES: CLIPBOARD, TOAST, MODAL, ESCAPE
+        // ==========================================
+        function copiarTextoClipboard(texto, mensagemSucesso) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = texto;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.focus();
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                mostrarToast(mensagemSucesso);
+            } catch (err) {
+                mostrarToast('Não foi possível copiar o texto.', 'erro');
+            }
+        }
+
+        function mostrarToast(mensagem, tipo = 'sucesso') {
+            const container = document.getElementById('toast-container');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = mensagem;
+            if (tipo === 'erro') {
+                iconEl.setAttribute('data-lucide', 'alert-circle');
+                iconEl.className = 'w-4 h-4 text-rose-400 shrink-0';
+            } else {
+                iconEl.setAttribute('data-lucide', 'check-circle-2');
+                iconEl.className = 'w-4 h-4 text-[#22c55e] shrink-0';
+            }
+
+            lucide.createIcons();
+            container.classList.remove('hidden');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                container.classList.add('hidden');
+            }, 2800);
+        }
+
+        function abrirModalConfirmacao(titulo, texto, onConfirm) {
+            document.getElementById('modal-titulo').textContent = titulo;
+            document.getElementById('modal-texto').textContent = texto;
+            const btnConfirm = document.getElementById('btn-confirmar-modal');
+
+            const novoBtn = btnConfirm.cloneNode(true);
+            btnConfirm.parentNode.replaceChild(novoBtn, btnConfirm);
+            novoBtn.addEventListener('click', () => {
+                onConfirm();
+                fecharModalConfirmacao();
+            });
+
+            document.getElementById('modal-confirmacao').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function fecharModalConfirmacao() {
+            document.getElementById('modal-confirmacao').classList.add('hidden');
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[m]));
+        }
+    </script>
+</body>
+</html>
